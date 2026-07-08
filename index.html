@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>MRX FAIZUU</title>
+<meta name="theme-color" content="#1C1B1A" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="MRX FAIZUU" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --body-dark:#18100a;
+    --body-panel:#241a10;
+    --body-panel-edge:#3a2a18;
+    --key-num:#2b2018;
+    --key-num-hi:#382a1e;
+    --key-fn:#20303a;
+    --key-fn-hi:#2a3f4c;
+    --key-op:#b5651d;
+    --key-op-hi:#d97a24;
+    --amber:#ffb000;
+    --amber-dim:#a86e00;
+    --amber-glow: 0 0 6px rgba(255,176,0,.65), 0 0 18px rgba(255,176,0,.25);
+    --cream:#f2e6d3;
+    --muted:#8a7a63;
+    --lcd-bg:#0e1410;
+    --danger:#c0392b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--body-dark);
+    font-family:'Rajdhani',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--cream);
+    overflow:hidden;
+    overscroll-behavior:none;
+    user-select:none;
+  }
+  #app{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(1200px 800px at 50% -10%, #2a1c10 0%, transparent 60%),
+      linear-gradient(180deg,#140d07 0%, #0f0a05 100%);
+  }
+
+  /* ===== WELCOME SCREEN ===== */
+  #welcome{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:24px;
+    background:
+      radial-gradient(900px 600px at 50% 20%, rgba(255,176,0,.06), transparent 60%),
+      linear-gradient(180deg,#150e08 0%, #0c0805 100%);
+    transition:opacity .5s ease, visibility .5s ease;
+    z-index:20;
+  }
+  #welcome.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  .brand-plate{
+    border:1px solid var(--body-panel-edge);
+    background:linear-gradient(180deg,#1c140c,#120c07);
+    border-radius:18px;
+    padding:34px 28px 30px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 20px 50px rgba(0,0,0,.55);
+    width:min(340px,86vw);
+  }
+  .brand-name{
+    font-family:'Orbitron',sans-serif;
+    font-weight:900;
+    font-size:clamp(28px,8vw,38px);
+    letter-spacing:3px;
+    color:var(--amber);
+    text-shadow:var(--amber-glow);
+    margin:0;
+    opacity:0;
+    animation: flicker-in 1.1s ease forwards;
+  }
+  .brand-sub{
+    margin:14px 0 0;
+    font-size:15px;
+    letter-spacing:2px;
+    color:var(--muted);
+    text-transform:uppercase;
+    opacity:0;
+    animation: fade-in .8s ease .6s forwards;
+  }
+  .brand-line{
+    width:60px; height:2px; margin:18px auto;
+    background:linear-gradient(90deg,transparent,var(--amber),transparent);
+    opacity:0;
+    animation: fade-in .8s ease .9s forwards;
+  }
+  .welcome-msg{
+    margin:0 0 4px;
+    font-size:17px;
+    color:var(--cream);
+    opacity:0;
+    animation: fade-in .8s ease 1.1s forwards;
+  }
+  .welcome-msg b{ color:var(--amber); font-weight:700; }
+  .welcome-tag{
+    margin:2px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:1px;
+    opacity:0;
+    animation: fade-in .8s ease 1.3s forwards;
+  }
+  #continueBtn{
+    margin-top:26px;
+    width:100%;
+    padding:14px 0;
+    border-radius:12px;
+    border:1px solid #8a5a12;
+    background:linear-gradient(180deg,var(--key-op-hi),var(--key-op));
+    color:#1a0f02;
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700;
+    font-size:17px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    box-shadow:0 6px 0 #7a4a10, 0 10px 18px rgba(0,0,0,.45);
+    cursor:pointer;
+    opacity:0;
+    animation: fade-in .8s ease 1.5s forwards;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  #continueBtn:active{
+    transform:translateY(5px);
+    box-shadow:0 1px 0 #7a4a10, 0 3px 8px rgba(0,0,0,.4);
+  }
+  .power-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--amber); box-shadow:var(--amber-glow);
+    margin:0 auto 16px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes flicker-in{
+    0%{opacity:0;}
+    8%{opacity:.7;}
+    12%{opacity:0;}
+    20%{opacity:.9;}
+    24%{opacity:.2;}
+    32%{opacity:1;}
+    100%{opacity:1;}
+  }
+  @keyframes fade-in{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  /* ===== CALCULATOR SHELL ===== */
+  #calcShell{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:14px;
+    opacity:0; visibility:hidden;
+    transition:opacity .5s ease, visibility .5s ease;
+  }
+  #calcShell.show{ opacity:1; visibility:visible; }
+
+  .device{
+    width:min(400px,100%);
+    height:min(860px,96vh);
+    background:linear-gradient(180deg,#241a10,#180f08);
+    border:1px solid var(--body-panel-edge);
+    border-radius:28px;
+    padding:14px 14px 18px;
+    display:flex; flex-direction:column; gap:10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 60px rgba(0,0,0,.6);
+    position:relative;
+  }
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:2px 4px;
+  }
+  .topbar .brandmini{
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:12px;
+    color:var(--amber); letter-spacing:2px; text-shadow:var(--amber-glow);
+  }
+  .topbar .iconbtns{ display:flex; gap:10px; }
+  .iconbtn{
+    width:30px; height:30px; border-radius:8px;
+    background:#1c140c; border:1px solid var(--body-panel-edge);
+    color:var(--muted); display:flex; align-items:center; justify-content:center;
+    font-size:14px; cursor:pointer;
+  }
+  .iconbtn.active{ color:var(--amber); border-color:var(--amber-dim); box-shadow:0 0 8px rgba(255,176,0,.25); }
+
+  /* Display */
+  .screen{
+    background:var(--lcd-bg);
+    border-radius:14px;
+    border:1px solid #060a08;
+    padding:14px 16px 12px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,.6);
+    position:relative;
+    min-height:118px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+  }
+  .screen .mode-tag{
+    position:absolute; top:8px; left:14px;
+    font-size:10px; letter-spacing:2px; color:#4a8a6a;
+    font-family:'Rajdhani',sans-serif; font-weight:600;
+  }
+  .screen .mem-tag{
+    position:absolute; top:8px; right:14px;
+    font-size:10px; letter-spacing:1px; color:#4a8a6a; opacity:0;
+  }
+  .screen .mem-tag.on{ opacity:1; }
+  .expr-line{
+    min-height:20px;
+    text-align:right;
+    font-family:'Rajdhani',monospace;
+    font-size:15px;
+    color:#5fae86;
+    letter-spacing:1px;
+    overflow-x:auto;
+    white-space:nowrap;
+    scrollbar-width:none;
+  }
+  .expr-line::-webkit-scrollbar{ display:none; }
+  .result-line{
+    text-align:right;
+    font-family:'Orbitron',monospace;
+    font-weight:700;
+    font-size:clamp(30px,9vw,42px);
+    color:#eafff0;
+    text-shadow:0 0 10px rgba(120,255,180,.25);
+    letter-spacing:1px;
+    overflow-x:auto;
+    white-space:nowrap;
+    margin-top:4px;
+    scrollbar-width:none;
+  }
+  .result-line::-webkit-scrollbar{ display:none; }
+
+  /* History drawer */
+  .history-drawer{
+    position:absolute; left:14px; right:14px; top:56px;
+    background:#100c08; border:1px solid var(--body-panel-edge);
+    border-radius:14px; box-shadow:0 20px 40px rgba(0,0,0,.6);
+    max-height:0; overflow:hidden; opacity:0;
+    transition:max-height .3s ease, opacity .3s ease;
+    z-index:15;
+  }
+  .history-drawer.open{ max-height:340px; opacity:1; }
+  .history-drawer .hd-head{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 14px; border-bottom:1px solid var(--body-panel-edge);
+    font-size:13px; letter-spacing:1px; color:var(--muted);
+  }
+  .history-drawer .hd-clear{ color:var(--danger); cursor:pointer; font-size:12px; }
+  .history-list{ max-height:280px; overflow-y:auto; padding:6px 0; }
+  .history-item{ padding:9px 14px; cursor:pointer; border-bottom:1px solid #1c140c; }
+  .history-item:active{ background:#1c140c; }
+  .history-item .h-expr{ font-size:12px; color:var(--muted); font-family:'Rajdhani',monospace; }
+  .history-item .h-res{ font-size:17px; color:var(--cream); font-family:'Orbitron',monospace; }
+  .history-empty{ padding:18px; text-align:center; color:var(--muted); font-size:13px; }
+
+  /* Scientific panel */
+  .sci-panel{
+    max-height:0; opacity:0; overflow:hidden;
+    transition:max-height .32s ease, opacity .32s ease, margin .32s ease;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .sci-panel.open{ max-height:260px; opacity:1; }
+  .sci-row{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .sci-row.mem{ grid-template-columns:repeat(5,1fr); }
+
+  .keypad{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    flex:1;
+  }
+  .keypad .span2{ grid-column:span 2; }
+
+  button.key{
+    border:none; border-radius:12px;
+    font-family:'Rajdhani',sans-serif; font-weight:600;
+    font-size:19px;
+    cursor:pointer;
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--cream);
+    background:linear-gradient(180deg,var(--key-num-hi),var(--key-num));
+    box-shadow:0 3px 0 #140d07, inset 0 1px 0 rgba(255,255,255,.05);
+    transition:transform .06s ease, box-shadow .06s ease;
+    -webkit-user-select:none;
+  }
+  button.key:active{ transform:translateY(2px); box-shadow:0 1px 0 #140d07, inset 0 1px 0 rgba(255,255,255,.05); }
+  button.key.fn{
+    background:linear-gradient(180deg,var(--key-fn-hi),var(--key-fn));
+    box-shadow:0 3px 0 #0e171c, inset 0 1px 0 rgba(255,255,255,.05);
+    font-size:15px; color:#bfe3ef;
+  }
+  button.key.fn:active{ box-shadow:0 1px 0 #0e171c; }
+  button.key.op{
+    background:linear-gradient(180deg,var(--key-op-hi),var(--key-op));
+    box-shadow:0 3px 0 #7a4a10, inset 0 1px 0 rgba(255,255,255,.15);
+    color:#1a0f02; font-weight:700; font-size:21px;
+  }
+  button.key.op:active{ box-shadow:0 1px 0 #7a4a10; }
+  button.key.equals{
+    background:linear-gradient(180deg,#ffcf5c,var(--amber));
+    box-shadow:0 3px 0 #8a5a12, inset 0 1px 0 rgba(255,255,255,.25);
+    color:#1a0f02; font-weight:700; font-size:22px;
+  }
+  button.key.equals:active{ box-shadow:0 1px 0 #8a5a12; }
+  button.key.ac{ color:#ff8f7a; font-weight:700; }
+  button.key.small{ font-size:13px; }
+  button.key.toggled{ outline:1px solid var(--amber); box-shadow:0 3px 0 #0e171c, 0 0 10px rgba(255,176,0,.35); }
+
+  .keypad-wrap{ display:flex; flex-direction:column; gap:8px; flex:1; min-height:0; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- WELCOME SCREEN -->
+  <div id="welcome">
+    <div class="brand-plate">
+      <div class="power-dot"></div>
+      <h1 class="brand-name">MRX FAIZUU</h1>
+      <p class="brand-sub">Precision &middot; Classic &middot; Smart</p>
+      <div class="brand-line"></div>
+      <p class="welcome-msg">Welcome to <b>FAIZUU space</b></p>
+      <p class="welcome-tag">Your advanced scientific calculator</p>
+      <button id="continueBtn">Continue</button>
+    </div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div id="calcShell">
+    <div class="device">
+      <div class="topbar">
+        <div class="brandmini">MRX FAIZUU</div>
+        <div class="iconbtns">
+          <div class="iconbtn" id="degToggle" title="Angle mode">DEG</div>
+          <div class="iconbtn" id="fxToggle" title="Scientific functions">fx</div>
+          <div class="iconbtn" id="histToggle" title="History">&#8635;</div>
+        </div>
+      </div>
+
+      <div class="screen">
+        <span class="mode-tag" id="modeTag">DEG</span>
+        <span class="mem-tag" id="memTag">M</span>
+        <div class="history-drawer" id="historyDrawer">
+          <div class="hd-head">
+            <span>HISTORY</span>
+            <span class="hd-clear" id="clearHistory">CLEAR</span>
+          </div>
+          <div class="history-list" id="historyList">
+            <div class="history-empty">No calculations yet</div>
+          </div>
+        </div>
+        <div class="expr-line" id="exprLine">&nbsp;</div>
+        <div class="result-line" id="resultLine">0</div>
+      </div>
+
+      <div class="keypad-wrap">
+        <div class="sci-panel" id="sciPanel">
+          <div class="sci-row">
+            <button class="key fn small" data-fn="sin">sin</button>
+            <button class="key fn small" data-fn="cos">cos</button>
+            <button class="key fn small" data-fn="tan">tan</button>
+            <button class="key fn small" data-fn="ln">ln</button>
+            <button class="key fn small" data-fn="log">log</button>
+          </div>
+          <div class="sci-row">
+            <button class="key fn small" data-fn="sqrt">&#8730;x</button>
+            <button class="key fn small" data-ins="^2" data-label="sq">x&sup2;</button>
+            <button class="key fn small" data-op="^">x^y</button>
+            <button class="key fn small" data-ins="1/(" data-label="inv">1/x</button>
+            <button class="key fn small" data-post="!">n!</button>
+          </div>
+          <div class="sci-row">
+            <button class="key fn small" data-ins="pi">&pi;</button>
+            <button class="key fn small" data-ins="e">e</button>
+            <button class="key fn small" data-ins="(">(</button>
+            <button class="key fn small" data-ins=")">)</button>
+            <button class="key fn small" data-op="%">%</button>
+          </div>
+          <div class="sci-row mem">
+            <button class="key fn small" id="mc">MC</button>
+            <button class="key fn small" id="ms">MS</button>
+            <button class="key fn small" id="mplus">M+</button>
+            <button class="key fn small" id="mminus">M-</button>
+            <button class="key fn small" id="mr">MR</button>
+          </div>
+        </div>
+
+        <div class="keypad">
+          <button class="key ac" id="allClear">AC</button>
+          <button class="key" id="backspace">&#9003;</button>
+          <button class="key" data-ins="(">( )</button>
+          <button class="key op" data-op="/">&divide;</button>
+
+          <button class="key" data-num="7">7</button>
+          <button class="key" data-num="8">8</button>
+          <button class="key" data-num="9">9</button>
+          <button class="key op" data-op="*">&times;</button>
+
+          <button class="key" data-num="4">4</button>
+          <button class="key" data-num="5">5</button>
+          <button class="key" data-num="6">6</button>
+          <button class="key op" data-op="-">&minus;</button>
+
+          <button class="key" data-num="1">1</button>
+          <button class="key" data-num="2">2</button>
+          <button class="key" data-num="3">3</button>
+          <button class="key op" data-op="+">+</button>
+
+          <button class="key" data-num="0" style="grid-column:span 2;">0</button>
+          <button class="key" data-num=".">.</button>
+          <button class="key equals" id="equals">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Welcome -> Calculator ---------- */
+  const welcome = document.getElementById('welcome');
+  const calcShell = document.getElementById('calcShell');
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    vibrate(15);
+    welcome.classList.add('hide');
+    calcShell.classList.add('show');
+  });
+
+  function vibrate(ms){
+    if (navigator.vibrate) { try{ navigator.vibrate(ms); }catch(e){} }
+  }
+
+  /* ---------- Register service worker (for offline install) ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+
+  /* ---------- State ---------- */
+  let expr = "";
+  let lastResult = null;
+  let memory = 0;
+  let angleMode = "DEG"; // or RAD
+  let history = [];
+  let justEvaluated = false;
+
+  const exprLine = document.getElementById('exprLine');
+  const resultLine = document.getElementById('resultLine');
+  const modeTag = document.getElementById('modeTag');
+  const memTag = document.getElementById('memTag');
+
+  function render(){
+    exprLine.textContent = expr.length ? prettify(expr) : "\u00A0";
+    exprLine.scrollLeft = exprLine.scrollWidth;
+  }
+  function prettify(s){
+    return s
+      .replace(/\*/g,'\u00D7')
+      .replace(/\//g,'\u00F7')
+      .replace(/pi/g,'\u03C0');
+  }
+  function setResult(v){
+    resultLine.textContent = v;
+    resultLine.scrollLeft = resultLine.scrollWidth;
+  }
+
+  /* ---------- Input handling ---------- */
+  function insert(token){
+    if (justEvaluated && /^[0-9.]$/.test(token)){
+      expr = "";
+    } else if (justEvaluated) {
+      justEvaluated = false;
+    }
+    justEvaluated = false;
+    expr += token;
+    render();
+  }
+
+  document.querySelectorAll('[data-num]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      vibrate(10);
+      insert(btn.dataset.num);
+    });
+  });
+  document.querySelectorAll('[data-op]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      vibrate(10);
+      insert(btn.dataset.op);
+    });
+  });
+  document.querySelectorAll('[data-ins]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      vibrate(10);
+      insert(btn.dataset.ins);
+    });
+  });
+  document.querySelectorAll('[data-fn]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      vibrate(10);
+      insert(btn.dataset.fn + "(");
+    });
+  });
+  document.querySelectorAll('[data-post]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      vibrate(10);
+      insert(btn.dataset.post);
+    });
+  });
+
+  document.getElementById('allClear').addEventListener('click', ()=>{
+    vibrate(12);
+    expr = ""; justEvaluated = false;
+    setResult("0");
+    render();
+  });
+  document.getElementById('backspace').addEventListener('click', ()=>{
+    vibrate(10);
+    expr = expr.slice(0,-1);
+    justEvaluated = false;
+    render();
+  });
+  document.getElementById('equals').addEventListener('click', evaluate);
+
+  /* ---------- DEG/RAD toggle ---------- */
+  const degToggle = document.getElementById('degToggle');
+  degToggle.addEventListener('click', ()=>{
+    angleMode = angleMode === 'DEG' ? 'RAD' : 'DEG';
+    degToggle.textContent = angleMode;
+    modeTag.textContent = angleMode;
+    degToggle.classList.toggle('active', angleMode==='RAD');
+    vibrate(10);
+  });
+
+  /* ---------- fx (scientific) panel toggle ---------- */
+  const fxToggle = document.getElementById('fxToggle');
+  const sciPanel = document.getElementById('sciPanel');
+  fxToggle.addEventListener('click', ()=>{
+    sciPanel.classList.toggle('open');
+    fxToggle.classList.toggle('active');
+    vibrate(10);
+  });
+
+  /* ---------- History drawer ---------- */
+  const histToggle = document.getElementById('histToggle');
+  const historyDrawer = document.getElementById('historyDrawer');
+  const historyList = document.getElementById('historyList');
+  histToggle.addEventListener('click', ()=>{
+    historyDrawer.classList.toggle('open');
+    histToggle.classList.toggle('active');
+    vibrate(10);
+  });
+  document.getElementById('clearHistory').addEventListener('click', (e)=>{
+    e.stopPropagation();
+    history = [];
+    renderHistory();
+    vibrate(12);
+  });
+  function renderHistory(){
+    if (!history.length){
+      historyList.innerHTML = '<div class="history-empty">No calculations yet</div>';
+      return;
+    }
+    historyList.innerHTML = history.slice().reverse().map((h,i)=>`
+      <div class="history-item" data-idx="${history.length-1-i}">
+        <div class="h-expr">${prettify(h.expr)} =</div>
+        <div class="h-res">${h.result}</div>
+      </div>
+    `).join('');
+    historyList.querySelectorAll('.history-item').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const idx = parseInt(el.dataset.idx,10);
+        expr = String(history[idx].result);
+        justEvaluated = true;
+        render();
+        historyDrawer.classList.remove('open');
+        histToggle.classList.remove('active');
+      });
+    });
+  }
+
+  /* ---------- Memory ---------- */
+  document.getElementById('mc').addEventListener('click', ()=>{
+    memory = 0; memTag.classList.remove('on'); vibrate(10);
+  });
+  document.getElementById('ms').addEventListener('click', ()=>{
+    const v = safeEval(expr) ?? parseFloat(resultLine.textContent);
+    if (v!==null && !isNaN(v)){ memory = v; memTag.classList.add('on'); }
+    vibrate(10);
+  });
+  document.getElementById('mplus').addEventListener('click', ()=>{
+    const v = safeEval(expr) ?? parseFloat(resultLine.textContent);
+    if (v!==null && !isNaN(v)){ memory += v; memTag.classList.add('on'); }
+    vibrate(10);
+  });
+  document.getElementById('mminus').addEventListener('click', ()=>{
+    const v = safeEval(expr) ?? parseFloat(resultLine.textContent);
+    if (v!==null && !isNaN(v)){ memory -= v; memTag.classList.add('on'); }
+    vibrate(10);
+  });
+  document.getElementById('mr').addEventListener('click', ()=>{
+    insert(formatNum(memory));
+  });
+
+  /* ---------- Evaluate ---------- */
+  function evaluate(){
+    if (!expr.length) return;
+    try{
+      const val = evalExpression(expr);
+      const formatted = formatNum(val);
+      history.push({expr, result: formatted});
+      renderHistory();
+      setResult(formatted);
+      lastResult = formatted;
+      expr = formatted;
+      justEvaluated = true;
+      render();
+      vibrate(14);
+    }catch(err){
+      setResult("Error");
+      vibrate([10,30,10]);
+      justEvaluated = true;
+      expr = "";
+    }
+  }
+  function safeEval(str){
+    if (!str || !str.length) return null;
+    try{ return evalExpression(str); }catch(e){ return null; }
+  }
+
+  /* ---------- Expression parser (recursive descent) ---------- */
+  function tokenize(str){
+    const tokens = [];
+    let i = 0;
+    const funcs = ['sin','cos','tan','asin','acos','atan','ln','log','sqrt'];
+    while (i < str.length){
+      const c = str[i];
+      if (/\s/.test(c)){ i++; continue; }
+      if (/[0-9.]/.test(c)){
+        let j = i;
+        while (j < str.length && /[0-9.]/.test(str[j])) j++;
+        tokens.push({t:'num', v: parseFloat(str.slice(i,j))});
+        i = j; continue;
+      }
+      let matchedFunc = null;
+      for (const f of funcs){
+        if (str.startsWith(f, i)){ matchedFunc = f; break; }
+      }
+      if (matchedFunc){
+        tokens.push({t:'func', v: matchedFunc});
+        i += matchedFunc.length; continue;
+      }
+      if (str.startsWith('pi', i)){ tokens.push({t:'num', v: Math.PI}); i+=2; continue; }
+      if (c === 'e'){ tokens.push({t:'num', v: Math.E}); i++; continue; }
+      if ('+-*/^%()!'.includes(c)){
+        tokens.push({t:'op', v:c}); i++; continue;
+      }
+      throw new Error("bad token: "+c);
+    }
+    return tokens;
+  }
+
+  function parse(tokens){
+    let pos = 0;
+    function peek(){ return tokens[pos]; }
+    function next(){ return tokens[pos++]; }
+
+    function parseExpr(){
+      let node = parseTerm();
+      while (peek() && peek().t==='op' && (peek().v==='+'||peek().v==='-')){
+        const op = next().v;
+        const rhs = parseTerm();
+        node = {t:'bin', op, l:node, r:rhs};
+      }
+      return node;
+    }
+    function parseTerm(){
+      let node = parseUnary();
+      while (peek() && peek().t==='op' && (peek().v==='*'||peek().v==='/')){
+        const op = next().v;
+        const rhs = parseUnary();
+        node = {t:'bin', op, l:node, r:rhs};
+      }
+      return node;
+    }
+    function parseUnary(){
+      if (peek() && peek().t==='op' && peek().v==='-'){
+        next();
+        return {t:'neg', v: parseUnary()};
+      }
+      return parsePow();
+    }
+    function parsePow(){
+      let node = parsePostfix();
+      if (peek() && peek().t==='op' && peek().v==='^'){
+        next();
+        const rhs = parseUnary(); // right assoc, allow unary minus in exponent
+        node = {t:'bin', op:'^', l:node, r:rhs};
+      }
+      return node;
+    }
+    function parsePostfix(){
+      let node = parsePrimary();
+      while (peek() && peek().t==='op' && (peek().v==='!' || peek().v==='%')){
+        const op = next().v;
+        node = {t:'post', op, v:node};
+      }
+      return node;
+    }
+    function parsePrimary(){
+      const tok = peek();
+      if (!tok) throw new Error("unexpected end");
+      if (tok.t==='num'){ next(); return {t:'num', v: tok.v}; }
+      if (tok.t==='func'){
+        next();
+        if (!(peek() && peek().t==='op' && peek().v==='(')) throw new Error("expected (");
+        next();
+        const arg = parseExpr();
+        if (!(peek() && peek().t==='op' && peek().v===')')) throw new Error("expected )");
+        next();
+        return {t:'func', name: tok.v, arg};
+      }
+      if (tok.t==='op' && tok.v==='('){
+        next();
+        const node = parseExpr();
+        if (!(peek() && peek().t==='op' && peek().v===')')) throw new Error("expected )");
+        next();
+        return node;
+      }
+      throw new Error("unexpected token");
+    }
+
+    const result = parseExpr();
+    if (pos !== tokens.length) throw new Error("trailing tokens");
+    return result;
+  }
+
+  function evalNode(node){
+    switch(node.t){
+      case 'num': return node.v;
+      case 'neg': return -evalNode(node.v);
+      case 'bin': {
+        const l = evalNode(node.l), r = evalNode(node.r);
+        switch(node.op){
+          case '+': return l+r;
+          case '-': return l-r;
+          case '*': return l*r;
+          case '/': if (r===0) throw new Error("div by zero"); return l/r;
+          case '^': return Math.pow(l,r);
+        }
+        break;
+      }
+      case 'post': {
+        const v = evalNode(node.v);
+        if (node.op === '!'){
+          if (v<0 || Math.floor(v)!==v) throw new Error("bad factorial");
+          let r=1; for(let k=2;k<=v;k++) r*=k; return r;
+        }
+        if (node.op === '%'){ return v/100; }
+        break;
+      }
+      case 'func': {
+        const a = evalNode(node.arg);
+        const toRad = (x)=> angleMode==='DEG' ? x*Math.PI/180 : x;
+        const fromRad = (x)=> angleMode==='DEG' ? x*180/Math.PI : x;
+        switch(node.name){
+          case 'sin': return Math.sin(toRad(a));
+          case 'cos': return Math.cos(toRad(a));
+          case 'tan': return Math.tan(toRad(a));
+          case 'asin': return fromRad(Math.asin(a));
+          case 'acos': return fromRad(Math.acos(a));
+          case 'atan': return fromRad(Math.atan(a));
+          case 'ln': if (a<=0) throw new Error("bad ln"); return Math.log(a);
+          case 'log': if (a<=0) throw new Error("bad log"); return Math.log10(a);
+          case 'sqrt': if (a<0) throw new Error("bad sqrt"); return Math.sqrt(a);
+        }
+      }
+    }
+    throw new Error("eval error");
+  }
+
+  function evalExpression(str){
+    const tokens = tokenize(str);
+    const tree = parse(tokens);
+    const val = evalNode(tree);
+    if (typeof val !== 'number' || !isFinite(val)) throw new Error("bad result");
+    return val;
+  }
+
+  function formatNum(v){
+    if (Math.abs(v) < 1e-12) v = 0;
+    if (Number.isInteger(v)) return String(v);
+    let s = v.toFixed(10);
+    s = s.replace(/0+$/,'').replace(/\.$/,'');
+    if (s.length > 14) s = parseFloat(v.toPrecision(10)).toString();
+    return s;
+  }
+
+  /* ---------- Keyboard support ---------- */
+  window.addEventListener('keydown', (e)=>{
+    if (welcome && !welcome.classList.contains('hide')) return;
+    const k = e.key;
+    if (/[0-9.]/.test(k)){ insert(k); return; }
+    if (['+','-','*','/','^','%','(',')'].includes(k)){ insert(k); return; }
+    if (k === 'Enter' || k === '='){ e.preventDefault(); evaluate(); return; }
+    if (k === 'Backspace'){ expr = expr.slice(0,-1); justEvaluated=false; render(); return; }
+    if (k === 'Escape'){ expr=''; justEvaluated=false; setResult("0"); render(); return; }
+  });
+
+  render();
+  setResult("0");
+})();
+</script>
+</body>
+</html>
